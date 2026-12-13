@@ -57,3 +57,27 @@ True
 ClickScript Version 2 (Type 'exit' to quit)
 > 
 ```
+
+## v3 *(December 13, 2026)*
+
+### What's New
+* **Added `if` `else` (Control Flow):** Controls the flow of the code.
+* **Upgraded `write`:** `write` now not only prints variables that are integers, but also outputs strings and is able to allow variable assignment with `write x = 3;`.
+* **Dynamic scope insight:** If you use nested if's, you gain more >'s to each line.
+
+### Example Code
+
+```text
+> let x = 3;
+> let y = 4;
+> let z = y > x;
+> if (z == True) {
+>> if (x + y == 7) {
+>>> write "3 + 4 = 7!";
+>>> } else {
+>>> write "I have nothing for you right now...";
+>>> }
+>> }
+3 + 4 = 7!
+>
+```
