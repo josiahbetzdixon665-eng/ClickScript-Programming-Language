@@ -1,4 +1,4 @@
-
+# © 2026 josiahbetzdixon665-eng. All Rights Reserved.
 
 # region Imports
 import os
