@@ -81,3 +81,58 @@ ClickScript Version 2 (Type 'exit' to quit)
 3 + 4 = 7!
 >
 ```
+
+## v4 *(December 14, 2026)*
+
+### What's New
+* **Added `while` loops:** Used to loop a program as long a set condition is met
+* **Added `for` loops:** Used to loop a program an x amount of times
+
+### Example Code
+
+```text
+> let x = 3;
+> let y = 4;
+> let z = y > x;
+> if (z == True) {
+>> for (4) {
+>>> let num = 0;
+>>> while (num <= 6) {
+>>>> write num;
+>>>> let num = num + 1;
+>>>> }
+>>> }
+>> } else {
+>> write "I have nothing for you right now...";
+>> }
+0
+1
+2
+3
+4
+5
+6
+0
+1
+2
+3
+4
+5
+6
+0
+1
+2
+3
+4
+5
+6
+0
+1
+2
+3
+4
+5
+6
+>
+```
+* The output of num at the end should be equal to 7.
