@@ -1,0 +1,151 @@
+import Nodes
+
+class Parser:
+    def __init__(self, tokens):
+        self.tokens = tokens
+        self.pos = 0
+    def eat(self, expected_type):
+        if self.pos >= len(self.tokens):
+            raise SyntaxError(f"Expected {expected_type}, but reached the end of the code.")
+        token = self.tokens[self.pos]
+        if token.type == expected_type:
+            self.pos += 1
+            return token
+        raise SyntaxError(f"Expected {expected_type}, got {token.type}")
+    def current_token(self):
+        if self.pos < len(self.tokens):
+            return self.tokens[self.pos]
+        return None
+    def parse_factor(self):
+        token = self.current_token()
+        if token is None:
+            raise SyntaxError("Expected number, variabe or '(', got end of code")
+        elif token.type == "NUMBER":
+            self.eat('NUMBER')
+            return Nodes.NumberNode(token.value)
+        elif token.type == "ID":
+            self.eat('ID')
+            return Nodes.VarNode(token.value)
+        elif token.type == "LPAREN":
+            self.eat('LPAREN')
+            node = self.parse_comparison()
+            self.eat('RPAREN')
+            return node
+        elif token.type == "PLUS":
+            self.eat('PLUS')
+            return Nodes.UnaryOpNode('+', self.parse_factor())
+        elif token.type == "MINUS":
+            self.eat('MINUS')
+            return Nodes.UnaryOpNode('-', self.parse_factor())
+        elif token.type == "BOOL":
+            self.eat('BOOL')
+            return Nodes.BoolNode(token.value)
+        elif token.type == "STRING":
+            self.eat('STRING')
+            return Nodes.StringNode(token.value)
+        raise SyntaxError(f"Unexpected token in expression: {token.type}")
+    def parse_term(self):
+        node = self.parse_factor()
+        while self.current_token() and self.current_token().type in ('MUL', 'DIV'):
+            op = self.eat(self.current_token().type).value
+            node = Nodes.BinOpNode(node, op, self.parse_factor())
+        return node
+    def parse_comparison(self):
+        node = self.parse_expr()
+        while self.current_token() and self.current_token().type in ('EQEQ', 'NEQ', 'LT', 'GT', 'LTE', 'GTE'):
+            op = self.eat(self.current_token().type).value
+            node = Nodes.BinOpNode(node, op, self.parse_expr())
+        return node
+    def parse_expr(self):
+        node = self.parse_term()
+        while self.current_token() and self.current_token().type in ('PLUS', 'MINUS'):
+            op = self.eat(self.current_token().type).value
+            node = Nodes.BinOpNode(node, op, self.parse_term())
+        return node
+    def parse_let(self):
+        self.eat('LET')
+        var_name = self.eat('ID').value
+        self.eat('EQUALS')
+        value = self.parse_comparison()
+        self.eat('SEMI')
+        return Nodes.LetNode(var_name, value)
+    def parse_check(self):
+        self.eat('CHECK')
+        value = self.parse_comparison()
+        self.eat('SEMI')
+        return Nodes.CheckNode(value)
+    def parse_write(self):
+        self.eat('WRITE')
+        if self.current_token() and self.current_token().type == 'ID' and self.pos + 1 < len(self.tokens) and self.tokens[self.pos + 1].type == 'EQUALS':
+            var_name = self.eat('ID').value
+            self.eat('EQUALS')
+            value = self.parse_comparison()
+            self.eat('SEMI')
+            return Nodes.WriteNode(Nodes.LetNode(var_name, value))
+        expr = self.parse_comparison()
+        self.eat('SEMI')
+        return Nodes.WriteNode(expr)
+    def parse_cls(self):
+        self.eat('CLS')
+        self.eat('SEMI')
+        return Nodes.ClsNode()
+    def parse_statement(self):
+        token = self.current_token()
+        if token.type == "LET":
+            return self.parse_let()
+        elif token.type == "WRITE":
+            return self.parse_write()
+        elif token.type == "CLS":
+            return self.parse_cls()
+        elif token.type == "CHECK":
+            return self.parse_check()
+        elif token.type == "IF":
+            return self.parse_if()
+        elif token.type == "MATRIX":
+            return self.parse_matrix()
+        elif token.type == "INSPECT":
+            return self.parse_inspect()
+        elif token.type == "WHILE":
+          return self.parse_while()
+        elif token.type == "FOR":
+          return self.parse_for()
+        else:
+            raise SyntaxError(f"Unexpected command: {token.value}")
+    def parse_block(self):
+        self.eat('LBRACE')
+        statements = []
+        while self.current_token() and self.current_token().type != "RBRACE":
+            statements.append(self.parse_statement())
+        self.eat('RBRACE')
+        return statements
+    def parse_if(self):
+        self.eat('IF')
+        condition = self.parse_comparison()
+        then_body = self.parse_block()
+        else_body = []
+        if self.current_token() and self.current_token().type == "ELSE":
+            self.eat('ELSE')
+            else_body = self.parse_block()
+        return Nodes.IfElseNode(condition, then_body, else_body)
+    def parse_while(self):
+        self.eat('WHILE')
+        self.eat('LPAREN')
+        condition = self.parse_comparison()
+        self.eat('RPAREN')
+        loop_body = self.parse_block()
+        return Nodes.WhileNode(condition, loop_body)
+    def parse_for(self):
+        self.eat('FOR')
+        self.eat('LPAREN')
+        count = self.parse_expr()
+        self.eat('RPAREN')
+        body = self.parse_block()
+        return Nodes.ForNode(count, body)
+    def parse_matrix(self):
+        self.eat('MATRIX')
+        self.eat('SEMI')
+        return Nodes.MatrixNode()
+    def parse_inspect(self):
+        self.eat('INSPECT')
+        self.eat('SEMI')
+        return Nodes.InspectNode()
