@@ -1,0 +1,102 @@
+import Nodes
+import os
+import random
+import time
+
+class Interpreter:
+    def __init__(self):
+        self.variables = {} 
+    def evaluate(self, node):
+        if isinstance(node, Nodes.NumberNode):
+            return node.value
+        elif isinstance(node, Nodes.VarNode):
+            if node.var_name not in self.variables:
+                raise NameError(f"Variable '{node.var_name}' does not exist")
+            return self.variables[node.var_name]
+        elif isinstance(node, Nodes.StringNode):
+            return node.value
+        elif isinstance(node, Nodes.BinOpNode):
+            left_val = self.evaluate(node.left)
+            right_val = self.evaluate(node.right)
+            if node.op == "+":
+                return left_val + right_val
+            elif node.op == "-":
+                return left_val - right_val
+            elif node.op == "*":
+                return left_val * right_val
+            elif node.op == "/":
+                if right_val == 0:
+                    raise ZeroDivisionError("Cannot divide by 0")
+                return left_val / right_val
+            elif node.op == "==":
+                return left_val == right_val
+            elif node.op == "!=":
+                return left_val != right_val
+            elif node.op == "<":
+                return left_val < right_val
+            elif node.op == "<=":
+                return left_val <= right_val
+            elif node.op == ">":
+                return left_val > right_val
+            elif node.op == ">=":
+                return left_val >= right_val
+        elif isinstance(node, Nodes.UnaryOpNode):
+            val = self.evaluate(node.node)
+            if node.op == "-":
+                return -val
+            return val
+        elif isinstance(node, Nodes.BoolNode):
+            return node.value
+    def run(self, node):
+        if isinstance(node, Nodes.LetNode):
+            val = self.evaluate(node.value)
+            self.variables[node.var_name] = self.evaluate(node.value)
+            return val
+        elif isinstance (node, Nodes.WriteNode):
+            if isinstance(node.value, Nodes.LetNode):
+                val = self.run(node.value)
+                print(val)
+            else:
+                print(self.evaluate(node.value))
+        elif isinstance (node, Nodes.ClsNode):
+            os.system("cls" if os.name == 'nt' else 'clear')
+            print("ClickScript Version 4 (Type 'exit' to quit)")
+        elif isinstance(node, Nodes.CheckNode):
+            val = self.evaluate(node.value)
+            if not isinstance(val, bool):
+                raise TypeError(f"'check' expected a Boolean (True/False), got {type(val).__name__}.")
+            print(val)
+        elif isinstance(node, Nodes.IfElseNode):
+            condition_val = self.evaluate(node.condition)
+            if not isinstance(condition_val, bool):
+                raise TypeError(f"'if' condition expected a Boolean, got {type(condition_val).__name__}")
+            branch = node.then_body if condition_val else node.else_body
+            for stmt in branch:
+                self.run(stmt)
+        elif isinstance (node, Nodes.WhileNode):
+            condition_val = self.evaluate(node.condition)
+            if not isinstance(condition_val, bool):
+                raise SyntaxError(f"'while' condition expected a Boolean, got {type(condition_val).__name__}")
+            while self.evaluate(node.condition):
+                for stmt in node.body:
+                    self.run(stmt)
+        elif isinstance (node, Nodes.ForNode):
+            count_val = self.evaluate(node.count)
+            if not isinstance(count_val, int):
+                raise TypeError(f"'for' condition expected a Integer, got {type(condition_val).__name__}")
+            for _ in range(count_val):
+                for stmt in node.body:
+                    self.run(stmt)
+        elif isinstance (node, Nodes.MatrixNode):
+            char = ["0", "1", "LET", "WRITE", "IF", "ELSE", ")", "(", "'", '"', "{", "}", "MATRIX", "PLUS", "MINUS", "MUL", "DIV", "LPAREN", "RPAREN", "LBRACE", "RBRACE", "TRUE", "FALSE"]
+            for _ in range(300):
+                line = " ".join(random.choice(char) for _ in range(21))
+                print(f"\033[92m{line}\033[0m")
+                time.sleep(0.05)
+        elif isinstance (node, Nodes.InspectNode):
+            print("--- ClickScript Memory Inspector ---")
+            if not self.variables:
+                print("No variables in memory")
+            for name, val in self.variables.items():
+                print(f"   {name} = {repr(val)} ({type(val).__name__})")
+            print("------------------------------------")
