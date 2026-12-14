@@ -1,0 +1,74 @@
+from dataclasses import dataclass
+
+
+@dataclass
+class Token:
+    type: str
+    value: any
+@dataclass
+class LetNode:
+    var_name: str
+    value: any
+
+@dataclass
+class WriteNode:
+    value: any
+
+@dataclass
+class NumberNode:
+    value: int
+
+@dataclass
+class VarNode:
+    var_name: str
+
+@dataclass
+class BinOpNode:
+    left: any
+    op: str
+    right: any
+
+@dataclass
+class UnaryOpNode:
+    op: str
+    node: any
+
+@dataclass
+class ClsNode:
+    pass
+
+@dataclass
+class BoolNode:
+    value: bool
+
+@dataclass
+class CheckNode:
+    value: any
+
+@dataclass
+class IfElseNode:
+    condition: any
+    then_body: list
+    else_body: list
+
+@dataclass
+class StringNode:
+    value: str
+
+@dataclass
+class WhileNode:
+    condition: any
+    body: list
+
+@dataclass
+class ForNode:
+    count: int
+    body: list
+
+@dataclass
+class MatrixNode:
+    pass
+
+@dataclass
+class InspectNode:
+    pass
