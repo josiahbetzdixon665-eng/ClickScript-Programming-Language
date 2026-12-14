@@ -1,0 +1,35 @@
+import Lexer
+import Parser
+import Interpreter
+
+print("ClickScript Version 4 (Type 'exit' to quit)")
+interpreter = Interpreter.Interpreter()
+code_buffer = ""
+scope_depth = 0
+while True:
+    prompt = ">" * (scope_depth + 1) + " "
+    user_code = input(prompt)
+    if user_code.strip() == "exit" and scope_depth == 0:
+        break
+    if user_code.strip() == "":
+        continue
+    code_buffer += user_code + "\n"
+    scope_depth += user_code.count('{') - user_code.count('}')
+    if scope_depth < 0:
+        print("ClickScript Error: Unexpected '}'")
+        print(f"ClickScript Error: User typed '{user_code}'")
+        code_buffer = ""
+        scope_depth = 0
+        continue
+    if scope_depth == 0:
+        try:
+            tokens = Lexer.Lexer(code_buffer).tokenize()
+            parser = Parser.Parser(tokens)
+            while parser.current_token() is not None:
+                ast_node = parser.parse_statement()
+                interpreter.run(ast_node)
+        except(SyntaxError, NameError, ZeroDivisionError, TypeError) as err:
+            print(f"ClickScript Error: {err}")
+            print(f"ClickScript Error: User typed '{user_code}'")
+        finally:
+            code_buffer = ""
