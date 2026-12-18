@@ -1,3 +1,5 @@
+# © 2026 Josiah Betz Dixon. All Rights Reserved. 
+
 import Lexer
 import Parser
 import Interpreter
