@@ -1,4 +1,4 @@
-# © 2026 josiahbetzdixon665-eng. All Rights Reserved.
+# © 2026 Josiah Betz Dixon. All Rights Reserved.
 
 import os
 from dataclasses import dataclass
